@@ -2,7 +2,7 @@
  * ============================================================================
  * GAZİANTEP UZMAN TEMİZLİK - ANA UYGULAMA MANTIĞI (app.js)
  * Yeni Yeşil & Sarı Görsel Kimlik | Dark/Light Mode | Hero Görsel Fallback
- * Tahmini Fiyat Hesaplayıcı | Temizlik Kontrol Listesi | WhatsApp Teklif
+ * Mobile Menu Scroll Lock & Touch UX | Tahmini Fiyat Hesaplayıcı | Kontrol Listesi
  * ============================================================================
  */
 
@@ -86,14 +86,27 @@
   }
 
   /**
-   * 2. معالجة ذكية للصورة الداعمة (assets/hero-cleaning.png) مع Fallback أنيق
+   * 2. معالجة ذكية للصورة الداعمة (assets/hero-cleaning.png أو assets/hero-cleaning-2.png)
    */
   function initHeroImageFallback() {
     const heroImg = document.getElementById("hero-supporting-img");
     const mediaFrame = document.getElementById("hero-media-frame");
     if (!heroImg || !mediaFrame) return;
 
+    let triedAlternate = false;
+    const altSrc =
+      (window.SITE_CONFIG &&
+        window.SITE_CONFIG.heroImage &&
+        window.SITE_CONFIG.heroImage.alternateSrc) ||
+      "assets/hero-cleaning-2.png";
+
     function activateFallback() {
+      if (!triedAlternate && altSrc && heroImg.getAttribute("src") !== altSrc) {
+        triedAlternate = true;
+        mediaFrame.classList.remove("is-fallback");
+        heroImg.setAttribute("src", altSrc);
+        return;
+      }
       mediaFrame.classList.add("is-fallback");
     }
 
@@ -110,38 +123,49 @@
       }
     });
 
-    // إذا انتهى تحميل الصورة مسبقاً وفشلت قبل ربط الحدث
     if (heroImg.complete && heroImg.naturalWidth === 0) {
       activateFallback();
     }
   }
 
   /**
-   * 3. إدارة القائمة المتجاوبة للهواتف (Hamburger Menu) والهيدر اللاصق
+   * 3. إدارة القائمة المتجاوبة للهواتف (Hamburger Menu) ومنع التمرير في الخلفية
    */
   function initNavigation() {
     const header = document.getElementById("site-header");
     const menuToggle = document.getElementById("menu-toggle");
     const mainNav = document.getElementById("main-nav");
+    const navBackdrop = document.getElementById("nav-backdrop");
     const navLinks = document.querySelectorAll(
       ".main-nav__link, .main-nav__mobile-cta a"
     );
 
-    function closeMobileMenu() {
+    function setMenuState(isOpen) {
       if (!menuToggle || !mainNav) return;
-      menuToggle.setAttribute("aria-expanded", "false");
-      mainNav.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      mainNav.classList.toggle("is-open", isOpen);
+      document.body.classList.toggle("is-menu-open", isOpen);
+      if (navBackdrop) {
+        navBackdrop.classList.toggle("is-active", isOpen);
+      }
+    }
+
+    function closeMobileMenu() {
+      setMenuState(false);
     }
 
     function toggleMobileMenu() {
-      if (!menuToggle || !mainNav) return;
+      if (!menuToggle) return;
       const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-      menuToggle.setAttribute("aria-expanded", String(!isExpanded));
-      mainNav.classList.toggle("is-open", !isExpanded);
+      setMenuState(!isExpanded);
     }
 
     if (menuToggle) {
       menuToggle.addEventListener("click", toggleMobileMenu);
+    }
+
+    if (navBackdrop) {
+      navBackdrop.addEventListener("click", closeMobileMenu);
     }
 
     navLinks.forEach(function (link) {
@@ -165,6 +189,17 @@
       }
     });
 
+    // إغلاق قائمة الموبايل تلقائياً عند تكبير الشاشة لوضع الكمبيوتر
+    window.addEventListener(
+      "resize",
+      function () {
+        if (window.innerWidth > 920 && mainNav && mainNav.classList.contains("is-open")) {
+          closeMobileMenu();
+        }
+      },
+      { passive: true }
+    );
+
     const sectionElements = document.querySelectorAll("main section[id]");
     const menuLinks = document.querySelectorAll(".main-nav__link");
 
@@ -172,12 +207,12 @@
       const scrollY = window.scrollY || window.pageYOffset;
 
       if (header) {
-        header.classList.toggle("is-scrolled", scrollY > 12);
+        header.classList.toggle("is-scrolled", scrollY > 10);
       }
 
       let currentSectionId = "anasayfa";
       sectionElements.forEach(function (sec) {
-        const top = sec.offsetTop - 140;
+        const top = sec.offsetTop - 130;
         if (scrollY >= top) {
           currentSectionId = sec.getAttribute("id") || "anasayfa";
         }
@@ -364,8 +399,8 @@
         const quoteName = document.getElementById("quote-name");
         if (quoteName) {
           setTimeout(function () {
-            quoteName.focus();
-          }, 450);
+            quoteName.focus({ preventScroll: true });
+          }, 500);
         }
       });
     }
@@ -397,8 +432,8 @@
       const quoteName = document.getElementById("quote-name");
       if (quoteName) {
         setTimeout(function () {
-          quoteName.focus();
-        }, 450);
+          quoteName.focus({ preventScroll: true });
+        }, 500);
       }
     }
 
@@ -415,8 +450,8 @@
       const quoteName = document.getElementById("quote-name");
       if (quoteName) {
         setTimeout(function () {
-          quoteName.focus();
-        }, 450);
+          quoteName.focus({ preventScroll: true });
+        }, 500);
       }
     }
 

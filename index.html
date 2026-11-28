@@ -229,6 +229,9 @@
     </div>
   </header>
 
+  <!-- Mobile Navigation Backdrop Overlay -->
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+
   <main id="anasayfa">
     <!-- ====================================================================
          1. EDITORIAL SPLIT HERO + SUPPORTING IMAGE (assets/hero-cleaning.png)
@@ -303,7 +306,7 @@
                 width="620"
                 height="410"
                 fetchpriority="high"
-                onerror="this.closest('#hero-media-frame').classList.add('is-fallback');"
+                onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src='assets/hero-cleaning-2.png';}else{this.closest('#hero-media-frame').classList.add('is-fallback');}"
               />
 
               <!-- Harmonious Green & Yellow Fallback UI if assets/hero-cleaning.png is not yet in folder -->

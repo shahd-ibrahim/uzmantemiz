@@ -13,9 +13,10 @@ const SITE_CONFIG = {
   legalCompanyName: "Gaziantep Uzman Temizlik Şirketi",
   slogan: "Şahinbey & Şehitkamil Profesyonel Temizlik Hizmetleri",
 
-  // 2. الصورة الداعمة الرئيسية للموقع (Hero Supporting Image)
+  // 2. الصورة الداعمة الرئيسية للموقع (Hero Supporting Image + Fallback Candidate)
   heroImage: {
     src: "assets/hero-cleaning.png",
+    alternateSrc: "assets/hero-cleaning-2.png",
     alt: "Gaziantep Uzman Temizlik profesyonel ev ve ofis temizliği"
   },
 
